@@ -45,7 +45,7 @@ class GithubService {
 
     final now = DateTime.now();
     startDate ??= DateTime(now.year, now.month, 1);
-    endDate ??= DateTime(now.year, now.month + 1, 0);
+    endDate ??= DateTime(now.year, now.month + 1, 0, 23, 59, 59, 999);
 
     String cursor = "";
     bool hasNextPage = true;
@@ -65,6 +65,7 @@ class GithubService {
                 author {
                   login
                 }
+                createdAt
                 mergedAt
                 reviews(first: 100) {
                   nodes {
@@ -97,18 +98,17 @@ class GithubService {
             hasNextPage = pageInfo['hasNextPage'];
             cursor = pageInfo['endCursor'] ?? "";
 
-            bool foundOlderPR = false;
-
+            // Count by creation month: PR created in Dec and merged in Jan
+            // counts toward December. We only consider merged PRs.
             for (var pr in prs['nodes']) {
-              if (pr['mergedAt'] != null && pr['author'] != null) {
-                final mergedAt = DateTime.parse(pr['mergedAt']);
+              if (pr['mergedAt'] != null && pr['createdAt'] != null && pr['author'] != null) {
+                final createdAt = DateTime.parse(pr['createdAt']);
 
-                if (mergedAt.isBefore(startDate)) {
-                  foundOlderPR = true;
+                if (createdAt.isBefore(startDate)) {
                   continue;
                 }
 
-                if (mergedAt.isAfter(endDate)) {
+                if (createdAt.isAfter(endDate)) {
                   continue;
                 }
 
@@ -127,10 +127,6 @@ class GithubService {
                   }
                 }
               }
-            }
-
-            if (foundOlderPR) {
-              hasNextPage = false;
             }
           } else {
             log('GraphQL error: ${data['errors']}');

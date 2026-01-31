@@ -212,7 +212,7 @@ class LeaderboardView extends StatelessWidget {
                           child: stats.prCounts.isEmpty
                               ? _buildEmptyState(
                                   'No contributions found',
-                                  'No merged PRs for ${DateFormat('MMMM yyyy').format(viewModel.selectedMonth)}',
+                                  'No PRs created (and merged) for ${DateFormat('MMMM yyyy').format(viewModel.selectedMonth)}',
                                 )
                               : _buildLeaderboardList(
                                   stats.prCounts,
