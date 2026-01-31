@@ -41,7 +41,16 @@ class LeaderboardViewModel extends ChangeNotifier {
 
     try {
       final startDate = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
-      final endDate = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
+      // End of last day of month (23:59:59.999) so PRs created on the last day are included
+      final endDate = DateTime(
+        _selectedMonth.year,
+        _selectedMonth.month + 1,
+        0,
+        23,
+        59,
+        59,
+        999,
+      );
 
       _stats = await _repository.fetchMonthlyStats(
         startDate: startDate,
